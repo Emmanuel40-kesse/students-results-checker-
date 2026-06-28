@@ -1,0 +1,105 @@
+import sys
+
+# Dictionary to store student data
+# Format: { student_id: {"name": Name, "scores": {Subject: Score}} }
+student_database = {}
+
+def calculate_grade(percentage):
+    """Determines the grade and status based on percentage."""
+    if percentage >= 70:
+        return "A (Distinction)", "Passed"
+    elif percentage >= 60:
+        return "B (First Class)", "Passed"
+    elif percentage >= 50:
+        return "C (Second Class)", "Passed"
+    elif percentage >= 40:
+        return "D (Pass)", "Passed"
+    else:
+        return "F (Fail)", "Failed"
+
+def add_student():
+    """Adds a new student and their marks to the database."""
+    print("\n--- Add Student Record ---")
+    student_id = input("Enter Student ID (e.g., S101): ").strip().upper()
+    
+    if student_id in student_database:
+        print("❌ Error: A student with this ID already exists!")
+        return
+
+    name = input("Enter Student Name: ").strip()
+    
+    # Define subjects
+    subjects = ["Math", "Science", "English"]
+    scores = {}
+    
+    print("Enter marks out of 100 for the following subjects:")
+    for subject in subjects:
+        while True:
+            try:
+                score = float(input(f"  {subject}: "))
+                if 0 <= score <= 100:
+                    scores[subject] = score
+                    break
+                else:
+                    print("⚠ Score must be between 0 and 100.")
+            except ValueError:
+                print("⚠ Invalid input. Please enter a number.")
+                
+    # Save to "database"
+    student_database[student_id] = {"name": name, "scores": scores}
+    print(f"✅ Record for {name} added successfully!")
+
+def check_result():
+    """Looks up and displays a student's result."""
+    print("\n--- Check Student Result ---")
+    student_id = input("Enter Student ID to search: ").strip().upper()
+    
+    if student_id not in student_database:
+        print("❌ Student ID not found.")
+        return
+        
+    student = student_database[student_id]
+    scores = student["scores"]
+    
+    total_marks = sum(scores.values())
+    max_marks = len(scores) * 100
+    percentage = (total_marks / max_marks) * 100
+    grade, status = calculate_grade(percentage)
+    
+    # Display Result Card
+    print("\n==================================")
+    print(f"         REPORT CARD ({student_id})")
+    print("==================================")
+    print(f"Name: {student['name']}")
+    print("----------------------------------")
+    for subject, score in scores.items():
+        print(f"{subject:<12}: {score}/100")
+    print("----------------------------------")
+    print(f"Total Marks : {total_marks}/{max_marks}")
+    print(f"Percentage  : {percentage:.2f}%")
+    print(f"Grade       : {grade}")
+    print(f"Status      : {status.upper()}")
+    print("==================================")
+
+def main():
+    """Main menu loop."""
+    while True:
+        print("\n=== STUDENT RESULTS SYSTEM ===")
+        print("1. Add Student Marks")
+        print("2. Check Student Result")
+        print("3. Exit")
+        
+        choice = input("Select an option (1-3): ").strip()
+        
+        if choice == "1":
+            add_student()
+        elif choice == "2":
+            check_result()
+        elif choice == "3":
+            print("\nExiting program. Goodbye!")
+            sys.exit()
+        else:
+            print("⚠ Invalid choice. Please select 1, 2, or 3.")
+
+if __name__ == "__main__":
+    main()
